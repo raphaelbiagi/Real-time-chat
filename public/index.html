@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Chat</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- Tela de login -->
+    <div class="modal_login" id="login">
+        <h1>Real time chat</h1>
+        <p>Digite seu nome para entrar</p>
+        <form id="form-login">
+            <input id="nome" placeholder="Seu nome" maxlength="20" autocomplete="off" required>
+            <button>Entrar</button>
+        </form>
+    </div>
+
+    <!-- Tela do chat -->
+    <div class="chat" id="chat" hidden>
+        <header>
+            <div>
+                <h2>Real time chat</h2>
+                <small id="status"><i></i><b id="online">conectando...</b></small>
+            </div>
+            <span id="usuario"></span>
+        </header>
+        <ul id="mensagens">
+            <li class="vazio" id="vazio">Nenhuma mensagem ainda. Manda um oi!</li>
+        </ul>
+        <form id="form">
+            <input id="texto" placeholder="Escreva sua mensagem..." autocomplete="off">
+            <button aria-label="Enviar">
+                <svg viewBox="0 0 24 24"><path d="M2.5 21.5 23 12 2.5 2.5l.01 7.4L16 12 2.51 14.1z" /></svg>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        let nome;
+        let ws;
+        const lista = document.getElementById('mensagens');
+        const vazio = document.getElementById('vazio');
+        const status = document.getElementById('status');
+        const online = document.getElementById('online');
+
+        function rolar() {
+            lista.scrollTop = lista.scrollHeight;
+        }
+
+        function mostrar(m) {
+            const minha = m.user === nome;
+            const hora = new Date(m.time).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            const li = document.createElement('li');
+            li.className = 'msg' + (minha ? ' mine' : '');
+
+            const meta = document.createElement('span');
+            meta.className = 'meta';
+            meta.textContent = `${minha ? 'Você' : m.user}, ${hora}`;
+
+            const balao = document.createElement('div');
+            balao.className = 'bubble';
+            balao.textContent = m.text;   // textContent evita injeção de HTML
+
+            li.append(meta, balao);
+            lista.appendChild(li);
+            vazio.hidden = true;
+            rolar();
+        }
+
+        // Avisos do servidor (fulano entrou / saiu)
+        function mostrarAviso(texto) {
+            const li = document.createElement('li');
+            li.className = 'aviso';
+            li.textContent = texto;
+            lista.appendChild(li);
+            rolar();
+        }
+
+        function atualizarOnline(qtd) {
+            status.classList.add('on');
+            online.textContent = qtd === 1 ? '1 online' : `${qtd} online`;
+        }
+
+        function conectar() {
+            ws = new WebSocket(`ws://${location.host}`);
+
+            // Assim que abrir, avisa o servidor quem é
+            ws.onopen = () => ws.send(JSON.stringify({ type: 'join', user: nome }));
+
+            // Chegou algo do servidor -> histórico (ao conectar), aviso ou mensagem nova
+            ws.onmessage = (evento) => {
+                const dados = JSON.parse(evento.data);
+
+                if (dados.type === 'history') {
+                    lista.replaceChildren(vazio);   // limpa caso seja uma reconexão
+                    vazio.hidden = dados.messages.length > 0;
+                    dados.messages.forEach(mostrar);
+                } else if (dados.type === 'system') {
+                    mostrarAviso(dados.text);
+                    atualizarOnline(dados.online);
+                } else {
+                    mostrar(dados);
+                }
+            };
+
+            // Caiu a conexão -> tenta de novo em 2s
+            ws.onclose = () => {
+                status.classList.remove('on');
+                online.textContent = 'reconectando...';
+                setTimeout(conectar, 2000);
+            };
+        }
+
+        // Login -> esconde a tela de entrada, mostra o chat e conecta
+        document.getElementById('form-login').addEventListener('submit', (e) => {
+            e.preventDefault();
+            nome = document.getElementById('nome').value.trim() || 'Anônimo';
+
+            document.getElementById('usuario').textContent = nome;
+            document.getElementById('login').hidden = true;
+            document.getElementById('chat').hidden = false;
+            document.getElementById('texto').focus();
+
+            conectar();
+        });
+
+        // Enviar o formulário -> manda para o servidor
+        document.getElementById('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const campo = document.getElementById('texto');
+            if (!campo.value.trim() || ws.readyState !== WebSocket.OPEN) return;
+            ws.send(JSON.stringify({ text: campo.value }));
+            campo.value = '';
+        });
+    </script>
+</body>
+
+</html>

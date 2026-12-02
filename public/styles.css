@@ -1,0 +1,268 @@
+:root {
+    --bg: #cccccf;
+    --surface: #eef0f8;
+    --white: #ffffff;
+    --mine: #c9cbe4;
+    --text: #1f2233;
+    --muted: #7c8099;
+    --accent: #1f9a86;
+    --accent-soft: #d3ebe6;
+    --radius: 14px;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    background-color: var(--bg);
+    color: var(--text);
+}
+
+/* ---------- Login ---------- */
+
+.modal_login {
+    width: 100%;
+    max-width: 360px;
+    padding: 40px 32px;
+    background-color: var(--surface);
+    border-radius: 18px;
+    text-align: center;
+}
+
+.modal_login h1 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.modal_login p {
+    margin: 6px 0 28px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.modal_login input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--white);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+}
+
+.modal_login input:focus {
+    box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.modal_login button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.modal_login button:hover {
+    filter: brightness(0.95);
+}
+
+/* ---------- Chat ---------- */
+
+.chat {
+    width: 100%;
+    max-width: 420px;
+    height: min(720px, calc(100vh - 48px));
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.chat header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+}
+
+.chat header h2 {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.chat header span {
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#mensagens {
+    flex: 1;
+    list-style: none;
+    padding: 4px 20px 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scrollbar-width: thin;
+    scrollbar-color: #c3c6d9 transparent;
+}
+
+.msg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 80%;
+}
+
+.msg.mine {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.msg .meta {
+    margin-bottom: 4px;
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.msg .bubble {
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.msg.mine .bubble {
+    background: var(--mine);
+}
+
+.chat form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 12px 12px;
+    padding: 6px 6px 6px 16px;
+    background: var(--white);
+    border-radius: var(--radius);
+}
+
+.chat form input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    color: var(--text);
+}
+
+.chat form input::placeholder {
+    color: var(--muted);
+}
+
+.chat form button {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    cursor: pointer;
+}
+
+.chat form button:hover {
+    filter: brightness(0.95);
+}
+
+.chat form button svg {
+    width: 16px;
+    height: 16px;
+    fill: var(--white);
+}
+
+/* ---------- Status / avisos ---------- */
+
+#status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+#status b {
+    font-weight: 400;
+}
+
+#status i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c3c6d9;
+}
+
+#status.on i {
+    background: var(--accent);
+}
+
+#mensagens .aviso {
+    align-self: center;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: var(--bg);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+#mensagens .vazio {
+    margin: auto;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 480px) {
+    body {
+        padding: 0;
+    }
+
+    .chat {
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        border-radius: 0;
+    }
+
+    .modal_login {
+        width: calc(100% - 32px);
+    }
+}
